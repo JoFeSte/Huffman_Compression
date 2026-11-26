@@ -11,7 +11,21 @@ class File():
             # retorna a posição atual em bytes
             self.file_size = file.tell()
 
-    def getByteFrequency(self) -> list[int]:
+
+    def byteFrequency(self) -> list[list[int]]:
+        bytes = self._countBytes()
+
+        frequencyList = [[]]
+        insertByteCounter = 0
+        for byte in bytes:
+            if bytes[byte] > 0:
+                frequencyList[insertByteCounter] = [byte, bytes[byte]]
+                insertByteCounter += 1
+
+        frequencyList.sort(key=lambda item: item[1])
+        return frequencyList
+
+    def _countBytes(self) -> list[int]:
         bytestream = self._readFileBytes()
 
         frequencyList = [0] * 256
