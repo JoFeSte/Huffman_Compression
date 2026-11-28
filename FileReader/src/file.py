@@ -10,10 +10,14 @@ class File():
             file.seek(0, os.SEEK_END)
             # retorna a posição atual em bytes
             self.file_size = file.tell()
+        if self.file_size == 0:
+            self.file_type = "Null"
 
-
-    def byteFrequency(self) -> list[list[int]]:
+    def byteFrequency(self) -> list[list[int]] | None:
         bytes = self._countBytes()
+
+        if bytes == None:
+            return None
 
         frequencyList = [[]]
         insertByteCounter = 0
@@ -25,8 +29,15 @@ class File():
         frequencyList.sort(key=lambda item: item[1])
         return frequencyList
 
-    def _countBytes(self) -> list[int]:
+    def _countBytes(self) -> list[int] | None:
         bytestream = self._readFileBytes()
+        if len(bytestream) < 1:
+            return None
+            
+        if len(bytestream) != self.file_size:
+            raise ValueError(
+                f"Número de bytes recuperado do documento não corresponde ao número de bytes total do documento. Número de bytes recuperado: {len(bytestream)} / Número de bytes total: {self.file_size}"
+            )
 
         frequencyList = [0] * 256
         for byte in bytestream:

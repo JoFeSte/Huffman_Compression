@@ -1,0 +1,1 @@
+Antes de iniciar qualquer coisa, recomendo rodar "plot_test_files.py" para se ter certeza de que os testes rodem corretamente.
