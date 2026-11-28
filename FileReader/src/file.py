@@ -1,30 +1,38 @@
 import os
 import numpy
+from typing import NamedTuple
+from pathlib import Path
+
+class FrequencyCounter(NamedTuple):
+    byte_value: int
+    frequency: int
 
 class File():
     def __init__(self, file_path: str, file_type: str):
         self.file_path = file_path
         self.file_type = file_type
+
         with open(file_path, "rb") as file:
             # pula pro final do arquivo
             file.seek(0, os.SEEK_END)
             # retorna a posição atual em bytes
             self.file_size = file.tell()
+
         if self.file_size == 0:
             self.file_type = "Null"
 
-    def byteFrequency(self) -> list[list[int]] | None:
+        self.file_name = Path(file_path).name
+
+    def byteFrequency(self) -> list[FrequencyCounter] | None:
         bytes = self._countBytes()
 
         if bytes == None:
             return None
 
-        frequencyList = [[]]
-        insertByteCounter = 0
-        for byte in bytes:
+        frequencyList = []
+        for byte in range(len(bytes)):
             if bytes[byte] > 0:
-                frequencyList[insertByteCounter] = [byte, bytes[byte]]
-                insertByteCounter += 1
+                frequencyList.append(FrequencyCounter(byte_value = byte, frequency = bytes[byte]))
 
         frequencyList.sort(key=lambda item: item[1])
         return frequencyList
