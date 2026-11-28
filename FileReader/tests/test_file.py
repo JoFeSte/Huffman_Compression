@@ -2,6 +2,7 @@ from FileReader.src.file import (
     File, FrequencyCounter
 )
 import pytest
+from pathlib import Path
 
 null_file = "FileReader\\tests\\test_files\\null_file"
 
@@ -73,7 +74,7 @@ def test_correct_frequency_counting(path: str):
                 assert len(byte_list) == 1
                 assert byte_list[0].frequency == frequency
                 assert byte_list[0].byte_value == 0
-                
+
     elif path in rand_paths:
         for search_argument, frequency in [("128", 128), ("256", 256), ("1024", 1024), ("1048576", 1048576)]:
             if search_argument in file.file_name:
@@ -83,3 +84,21 @@ def test_correct_frequency_counting(path: str):
                 for byte in byte_list:
                     total += byte.frequency
                 assert total == frequency
+
+
+
+def test_exact_byte_counts(tmp_path):
+    # criar folder temporario com pytest com documento chamado known_byte_values.bin
+    temp_path = tmp_path / "known_byte_values.bin"
+    # byte 0, 1, 1, 255, 255, 255, respectivamente
+    temp_path.write_bytes(b"\x00\x01\x01\xff\xff\xff")
+
+    file = File(file_path=str(temp_path), file_type="File")
+    count = file._countBytes()
+
+    assert count is not None
+    assert len(count) == 256
+    assert count[0] == 1
+    assert count[1] == 2
+    assert count[255] == 3
+    assert sum(count) == 6

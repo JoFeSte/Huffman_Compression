@@ -6,6 +6,7 @@ from pathlib import Path
 class FrequencyCounter(NamedTuple):
     byte_value: int
     frequency: int
+    percentage: float
 
 class File():
     def __init__(self, file_path: str, file_type: str):
@@ -23,16 +24,25 @@ class File():
 
         self.file_name = Path(file_path).name
 
-    def byteFrequency(self) -> list[FrequencyCounter] | None:
+        self.frequency = self._byteFrequency()
+
+        self.symbol_amount = len(self.frequency) if self.frequency != None else 0
+
+    def _byteFrequency(self) -> list[FrequencyCounter] | None:
         bytes = self._countBytes()
 
         if bytes == None:
             return None
 
+        total_bytes = sum(bytes)
+
         frequencyList = []
         for byte in range(len(bytes)):
             if bytes[byte] > 0:
-                frequencyList.append(FrequencyCounter(byte_value = byte, frequency = bytes[byte]))
+                percent = bytes[byte] / total_bytes
+                frequencyList.append(FrequencyCounter(byte_value = byte, 
+                                                      frequency = bytes[byte], 
+                                                      percentage = percent))
 
         frequencyList.sort(key=lambda item: item[1])
         return frequencyList
