@@ -4,6 +4,7 @@ from FileReader.src.file import (
 )
 from pathlib import Path
 import numpy as np
+import os
 
 class Node:
     def __init__(self, byte_value: int | None, frequency: int, percentage: float):
@@ -145,8 +146,68 @@ class Huffman:
 
 
 
+    def decompress(self, compressed_file_path: str, decompressed_file_directory: str = "DecompressedFiles") -> str:
+            file_name = Path(compressed_file_path).stem
+            extension = Path(compressed_file_path).suffix
+    
+            if extension is not ".huff":
+                print(f"File extension error! Expected \".huff\" received {extension}.")
+                return ""
+    
+            compressed_file_bits = self._remove_padding(compressed_file_path)
+                    
+            if not compressed_file_bits:
+                print("Decompression is impossible! Input file is Null (0 bytes).")
+                return ""
+    
+            decompressed_file = Path(file_name.removesuffix(extension))
+    
+            # expanduser caso chamar diretorio externo com ~/
+            output_directory = Path(decompressed_file_directory).expanduser()
+            output_directory.mkdir(exist_ok = True)
+    
+            decompressed_file_path = output_directory / decompressed_file
+            
+            file_written = self._make_decompressed_file(compressed_file_bits = compressed_file_bits, 
+                                         decompressed_file_path = decompressed_file_path)
+
+            if file_written:
+                print(f"Decompression successful! Decompressed file path: {decompressed_file_path}")
+                return str(decompressed_file_path)
+
+            print("Decompression failure!")
+            return ""
+
+    def _make_decompressed_file(self, compressed_file_bits: str, decompressed_file_path: Path) -> bool:
+        current_code = ""
+        decompressed_file_bytes = bytearray()
+
+        for bit in compressed_file_bits:
+            current_code += bit
+            if current_code in self.code_to_byte:
+                decompressed_file_bytes.append(self.code_to_byte[current_code])
+                current_code = ""
+
+        with open(decompressed_file_path, "wb") as decomp_file:
+            bytes_written = decomp_file.write(decompressed_file_bytes)
+
+        if bytes_written:
+            return True
+        
+        return False
+    
     def _remove_padding(self, compressed_file_path: str) -> str:
         with open(compressed_file_path, "rb") as file:
+            file.seek(0, os.SEEK_END)
+            file_size = file.tell()
+
+            if file_size is 0:
+                return ""
+            elif file_size is 1:
+                raise ValueError(
+                    f"Tamanho do documento e muito pequeno, esperado no minimo 2 bytes, e 1 recebido."
+                )
+        
             # reads 1 byte and gets the integer value
             pad_length = file.read(1)[0]
             rest_of_file = np.frombuffer(file.read(), dtype=np.uint8)
@@ -158,36 +219,3 @@ class Huffman:
         
         compressed_file_bits = compressed_file_bits[:-pad_length]
         return compressed_file_bits
-
-    def decompress(self, compressed_file_path: str, decompressed_file_directory: str = "DecompressedFiles") -> str:
-        file_name = Path(compressed_file_path).stem
-        extension = Path(compressed_file_path).suffix
-
-        if extension is not ".huff":
-            print(f"File extension error! Expected \".huff\" received {extension}.")
-            return ""
-
-        decompressed_file = Path(file_name.removesuffix(extension))
-
-        # expanduser caso chamar diretorio externo com ~/
-        output_directory = Path(decompressed_file_directory).expanduser()
-        output_directory.mkdir(exist_ok = True)
-
-        decompressed_file_path = output_directory / decompressed_file
-
-        compressed_file_bits = self._remove_padding(compressed_file_path)
-        current_code = ""
-        decompressed_file_bytes = bytearray()
-
-        for bit in compressed_file_bits:
-            current_code += bit
-            if current_code in self.code_to_byte:
-                decompressed_file_bytes.append(self.code_to_byte[current_code])
-                current_code = ""
-
-        with open(decompressed_file_path, "wb") as decomp_file:
-            decomp_file.write(decompressed_file_bytes)
-
-        print(f"Decompression successful! Decompressed file path: {decompressed_file_path}")
-        return str(decompressed_file_path)
-
