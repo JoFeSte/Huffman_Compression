@@ -35,6 +35,8 @@ class Huffman:
         self.code_to_byte = {}
         self.byte_to_code = {}
 
+    # --------------------------------------------------Codigo especifico de compress!----------------------------------------------------------------------- #
+
     def compress(self, save_directory: str = "CompressedFiles") -> str:
         file_name = self.file.file_name
         extension = self.file.file_type
@@ -77,6 +79,7 @@ class Huffman:
         with open(compressed_file_path, 'wb') as output:
             # coloca pad_length no comeco para retirada dos bits de padding em decompress
             output.write(bytes([pad_length]) + packed_bytes)
+
 
 
     def make_codes(self) -> bool:
@@ -135,3 +138,21 @@ class Huffman:
 
             heapq.heappush(self.heap, merge)
         return True
+
+
+
+    # --------------------------------------------------Codigo especifico de decompress!----------------------------------------------------------------------- #
+
+
+
+    def remove_padding(self, compressed_file_path: str) -> str:
+        with open(compressed_file_path, "rb") as file:
+            # reads 1 byte and gets the integer value
+            pad_length = file.read(1)[0]
+            rest_of_file = np.frombuffer(file.read(), dtype=np.uint8)
+
+        compressed_file_bits = "".join(np.binary_repr(byte, width=8) for byte in rest_of_file)
+        #retira os bits de padding
+        compressed_file_bits = compressed_file_bits[:-pad_length]
+        return compressed_file_bits
+
