@@ -150,7 +150,7 @@ class Huffman:
             file_name = Path(compressed_file_path).stem
             extension = Path(compressed_file_path).suffix
     
-            if extension is not ".huff":
+            if extension != ".huff":
                 print(f"File extension error! Expected \".huff\" received {extension}.")
                 return ""
     
@@ -201,13 +201,14 @@ class Huffman:
             file.seek(0, os.SEEK_END)
             file_size = file.tell()
 
-            if file_size is 0:
+            if file_size == 0:
                 return ""
-            elif file_size is 1:
+            elif file_size == 1:
                 raise ValueError(
                     f"Tamanho do documento e muito pequeno, esperado no minimo 2 bytes, e 1 recebido."
                 )
-        
+
+            file.seek(0)
             # reads 1 byte and gets the integer value
             pad_length = file.read(1)[0]
             rest_of_file = np.frombuffer(file.read(), dtype=np.uint8)

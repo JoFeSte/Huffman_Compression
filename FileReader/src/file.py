@@ -27,8 +27,36 @@ class File():
         self.file_name = Path(file_path).stem
 
         self.bytes = []
+        self.symbol_amount = 0
 
-        self.symbol_amount = None
+        self.createByteFrequency()
+
+    def __eq__(self, other):
+        if not isinstance(other, File):
+            return NotImplemented
+        
+        if self.file_size != other.file_size:
+            return False
+
+        if self.symbol_amount != other.symbol_amount:
+            return False
+
+        if self.symbol_amount != 0:
+            with open(self.file_path, "rb") as self_file:
+                with open(other.file_path, "rb") as other_file:
+                    self_file_bytes = self_file.read()
+                    other_file_bytes = other_file.read()
+
+                    if self_file_bytes != other_file_bytes:
+                        return False
+
+        return True
+    
+
+
+    # --------------------------------------------------Codigo para construcao de lista de frequencia!----------------------------------------------------------------------- #
+    
+
 
     def createByteFrequency(self) -> list[FrequencyCounter] | None:
         bytes = self._countBytes()
