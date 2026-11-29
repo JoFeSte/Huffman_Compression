@@ -30,7 +30,7 @@ paths.extend(rand_paths)
 def test_empty_file(path: str):
     file = File(file_path = path, file_type = "Null")
     assert file._countBytes() is None
-    assert file.byteFrequency() is None
+    assert file._byteFrequency() is None
 
 
 @pytest.mark.parametrize("path", paths)
@@ -58,10 +58,10 @@ def test_correct_frequency_counting(path: str):
     file = File(file_path = path, file_type = "File")
 
     if path in null_file:
-        assert file.byteFrequency() == None
+        assert file._byteFrequency() == None
 
     if path in repeat_value_file:
-        byte_list = file.byteFrequency()
+        byte_list = file._byteFrequency()
         assert byte_list is not None
         assert len(byte_list) == 1
         assert byte_list[0].frequency == 1000000
@@ -69,7 +69,7 @@ def test_correct_frequency_counting(path: str):
     if path in null_paths:
         for search_argument, frequency in [("128", 128), ("256", 256), ("1024", 1024), ("1048576", 1048576)]:
             if search_argument in file.file_name:
-                byte_list = file.byteFrequency()
+                byte_list = file._byteFrequency()
                 assert byte_list is not None
                 assert len(byte_list) == 1
                 assert byte_list[0].frequency == frequency
@@ -78,7 +78,7 @@ def test_correct_frequency_counting(path: str):
     elif path in rand_paths:
         for search_argument, frequency in [("128", 128), ("256", 256), ("1024", 1024), ("1048576", 1048576)]:
             if search_argument in file.file_name:
-                byte_list = file.byteFrequency()
+                byte_list = file._byteFrequency()
                 assert byte_list is not None
                 total = 0
                 for byte in byte_list:

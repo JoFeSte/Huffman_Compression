@@ -2,15 +2,12 @@ import heapq
 from FileReader.src.file import (
     File, FrequencyCounter
 )
-import os
+from pathlib import Path
 import numpy as np
 
 class Node:
     def __init__(self, byte_value: int | None, frequency: int, percentage: float):
-        if byte_value is not None:
-            self.byte_value = np.binary_repr(byte_value, width=8)
-        else:
-            self.byte_value = ""
+        self.byte_value = byte_value
         self.frequency = frequency
         self.percentage = percentage
         self.top = None
@@ -38,6 +35,43 @@ class Huffman:
         self.code_to_byte = {}
         self.byte_to_code = {}
 
+    def compress(self, save_directory: str = "CompressedFiles") -> str:
+        file_name = self.file.file_name
+        extension = self.file.file_type
+
+        compressed_file = file_name + ".huff"
+        # expanduser caso chamar diretorio externo com ~/
+        output_directory = Path(save_directory).expanduser()
+        output_directory.mkdir(exist_ok = True)
+
+        compressed_file_path = output_directory / compressed_file
+
+        tree_succeed = self.buildTree()
+        codes_succeed = self.make_codes()
+
+        if tree_succeed and codes_succeed:
+            with open(self.file.file_path, "rb") as file:
+                file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
+
+            # junta os bytes transformados em codigo em uma unica string gigante com todos os bits do arquivo comprimido
+            compressed_file_bits = "".join(self.byte_to_code[byte] for byte in file_bytes)
+
+            # len % 8 = bits sobrando, entao 8 - bits sobrando = bits que faltam. O % 8 do lado de serve so esta la para caso len ja seja multiplo de 8
+            pad_length = (8 - (len(compressed_file_bits) % 8)) % 8
+            compressed_file_bits += "0" * pad_length
+
+            total_bytes = len(compressed_file_bits) // 8
+            packed_bytes = int(compressed_file_bits, 2).to_bytes(total_bytes)
+
+            with open(compressed_file_path, 'wb') as output:
+                # coloca pad_length no comeco para retirada dos bits de padding em decompress
+                output.write(bytes(bytes(pad_length) + packed_bytes))
+
+        print(f"Compress successful! File path: {compressed_file_path}.")
+        return str(compressed_file_path)
+        
+
+
     def make_codes(self) -> bool:
         if not self.heap:
             return False
@@ -45,7 +79,6 @@ class Huffman:
         code = ""
         self._make_codes_recursion(code, root_node)
         return True
-
 
     def _make_codes_recursion(self, current_code: str, node: Node):
         if node is None:
@@ -62,6 +95,8 @@ class Huffman:
         assert node.bottom is not None
         self._make_codes_recursion(current_code = current_code + "0", node = node.top)
         self._make_codes_recursion(current_code = current_code + "1", node = node.bottom)
+
+
 
     def buildTree(self) -> bool:
         if self.file.bytes is None:
