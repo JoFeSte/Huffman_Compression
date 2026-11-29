@@ -53,6 +53,9 @@ class Huffman:
             self._make_compressed_file(compressed_file_path)
             print(f"Compress successful! File path: {compressed_file_path}.")
             return str(compressed_file_path)
+        elif self.file.file_size == 0:
+            print(f"Compression is impossible, input file is Null (0 bytes)!")
+            return ""
 
         print(f"Compress failure!")
         return ""
