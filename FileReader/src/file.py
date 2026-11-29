@@ -1,5 +1,5 @@
 import os
-import numpy
+import numpy as np
 from typing import NamedTuple
 from pathlib import Path
 
@@ -24,9 +24,9 @@ class File():
 
         self.file_name = Path(file_path).name
 
-        self.frequency = self._byteFrequency()
+        self.bytes = self._byteFrequency()
 
-        self.symbol_amount = len(self.frequency) if self.frequency != None else 0
+        self.symbol_amount = len(self.bytes) if self.bytes != None else 0
 
     def _byteFrequency(self) -> list[FrequencyCounter] | None:
         bytes = self._countBytes()
@@ -65,8 +65,8 @@ class File():
         return frequencyList
 
     
-    def _readFileBytes(self) -> numpy.ndarray:
+    def _readFileBytes(self) -> np.ndarray:
         with open(self.file_path, "rb") as file:
-            bytes = numpy.frombuffer(file.read(), dtype=numpy.uint8)
+            bytes = np.frombuffer(file.read(), dtype=np.uint8)
 
         return bytes
