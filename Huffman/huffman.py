@@ -39,7 +39,7 @@ class Huffman:
         file_name = self.file.file_name
         extension = self.file.file_type
 
-        compressed_file = file_name + ".huff"
+        compressed_file = file_name + extension + ".huff"
         # expanduser caso chamar diretorio externo com ~/
         output_directory = Path(save_directory).expanduser()
         output_directory.mkdir(exist_ok = True)
@@ -50,26 +50,28 @@ class Huffman:
         codes_succeed = self.make_codes()
 
         if tree_succeed and codes_succeed:
-            with open(self.file.file_path, "rb") as file:
-                file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
-
-            # junta os bytes transformados em codigo em uma unica string gigante com todos os bits do arquivo comprimido
-            compressed_file_bits = "".join(self.byte_to_code[byte] for byte in file_bytes)
-
-            # len % 8 = bits sobrando, entao 8 - bits sobrando = bits que faltam. O % 8 do lado de serve so esta la para caso len ja seja multiplo de 8
-            pad_length = (8 - (len(compressed_file_bits) % 8)) % 8
-            compressed_file_bits += "0" * pad_length
-
-            total_bytes = len(compressed_file_bits) // 8
-            packed_bytes = int(compressed_file_bits, 2).to_bytes(total_bytes)
-
-            with open(compressed_file_path, 'wb') as output:
-                # coloca pad_length no comeco para retirada dos bits de padding em decompress
-                output.write(bytes(bytes(pad_length) + packed_bytes))
+            self._make_compressed_file(compressed_file_path)
 
         print(f"Compress successful! File path: {compressed_file_path}.")
         return str(compressed_file_path)
-        
+
+    def _make_compressed_file(self, compressed_file_path: Path):
+        with open(self.file.file_path, "rb") as file:
+            file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
+
+        # junta os bytes transformados em codigo em uma unica string gigante com todos os bits do arquivo comprimido
+        compressed_file_bits = "".join(self.byte_to_code[byte] for byte in file_bytes)
+
+        # len % 8 = bits sobrando, entao 8 - bits sobrando = bits que faltam. O % 8 do lado de serve so esta la para caso len ja seja multiplo de 8
+        pad_length = (8 - (len(compressed_file_bits) % 8)) % 8
+        compressed_file_bits += "0" * pad_length
+
+        total_bytes = len(compressed_file_bits) // 8
+        packed_bytes = int(compressed_file_bits, 2).to_bytes(total_bytes)
+
+        with open(compressed_file_path, 'wb') as output:
+            # coloca pad_length no comeco para retirada dos bits de padding em decompress
+            output.write(bytes([pad_length]) + packed_bytes)
 
 
     def make_codes(self) -> bool:
