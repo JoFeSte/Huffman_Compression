@@ -9,9 +9,8 @@ class FrequencyCounter(NamedTuple):
     percentage: float
 
 class File():
-    def __init__(self, file_path: str, file_type: str):
+    def __init__(self, file_path: str, file_type: str = ""):
         self.file_path = file_path
-        self.file_type = file_type
 
         with open(file_path, "rb") as file:
             # pula pro final do arquivo
@@ -19,16 +18,19 @@ class File():
             # retorna a posição atual em bytes
             self.file_size = file.tell()
 
+        self.file_type = file_type
         if self.file_size == 0:
             self.file_type = "Null"
+        if not file_type:
+            self.file_type = Path(file_path).suffix
 
-        self.file_name = Path(file_path).name
+        self.file_name = Path(file_path).stem
 
-        self.bytes = self._byteFrequency()
+        self.bytes = []
 
-        self.symbol_amount = len(self.bytes) if self.bytes != None else 0
+        self.symbol_amount = None
 
-    def _byteFrequency(self) -> list[FrequencyCounter] | None:
+    def createByteFrequency(self) -> list[FrequencyCounter] | None:
         bytes = self._countBytes()
 
         if bytes == None:
@@ -45,6 +47,8 @@ class File():
                                                       percentage = percent))
 
         frequencyList.sort(key=lambda item: item[1])
+        self.bytes = frequencyList
+        self.symbol_amount = len(self.bytes)
         return frequencyList
 
     def _countBytes(self) -> list[int] | None:

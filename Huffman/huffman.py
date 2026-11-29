@@ -51,9 +51,11 @@ class Huffman:
 
         if tree_succeed and codes_succeed:
             self._make_compressed_file(compressed_file_path)
+            print(f"Compress successful! File path: {compressed_file_path}.")
+            return str(compressed_file_path)
 
-        print(f"Compress successful! File path: {compressed_file_path}.")
-        return str(compressed_file_path)
+        print(f"Compress failure!")
+        return ""
 
     def _make_compressed_file(self, compressed_file_path: Path):
         with open(self.file.file_path, "rb") as file:
@@ -87,8 +89,13 @@ class Huffman:
             return
 
         if node.byte_value is not None:
-            self.byte_to_code[node.byte_value] = current_code
-            self.code_to_byte[current_code] = node.byte_value
+            # deve acontecer apenas quando o node root eh uma folha (caso de 1 byte repetido)
+            if not current_code:
+                code = "0"
+            else:
+                code = current_code
+            self.byte_to_code[node.byte_value] = code
+            self.code_to_byte[code] = node.byte_value
             return
 
         # top is 0, bottom is 1
