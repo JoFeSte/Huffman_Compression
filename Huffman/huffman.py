@@ -38,10 +38,13 @@ class Huffman:
         self.code_to_byte = {}
         self.byte_to_code = {}
 
-    def make_codes(self):
+    def make_codes(self) -> bool:
+        if not self.heap:
+            return False
         root_node = heapq.heappop(self.heap)
         code = ""
         self._make_codes_recursion(code, root_node)
+        return True
 
 
     def _make_codes_recursion(self, current_code: str, node: Node):
@@ -60,11 +63,17 @@ class Huffman:
         self._make_codes_recursion(current_code = current_code + "0", node = node.top)
         self._make_codes_recursion(current_code = current_code + "1", node = node.bottom)
 
-    def buildTree(self):
-        assert self.file.bytes is not None
-        for byte in self.file.bytes:
-            node = Node.unpack(byte)
+    def buildTree(self) -> bool:
+        if self.file.bytes is None:
+            return False
+        elif self.file.file_size == 1:
+            node = Node.unpack(self.file.bytes[0])
             heapq.heappush(self.heap, node)
+            return True
+        else:
+            for byte in self.file.bytes:
+                node = Node.unpack(byte)
+                heapq.heappush(self.heap, node)
 
         while len(self.heap) > 1:
             top_node = heapq.heappop(self.heap)
@@ -78,3 +87,4 @@ class Huffman:
             merge.bottom = bottom_node
 
             heapq.heappush(self.heap, merge)
+        return True
