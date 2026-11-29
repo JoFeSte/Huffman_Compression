@@ -23,7 +23,10 @@ def main():
         file = File(args.compress)
         file.createByteFrequency()
         compressor = Huffman(file)
-        compressor.compress(save_directory=args.output)
+        compressed_file_path = compressor.compress(save_directory=args.output)
+
+        bytes = compressor.remove_padding(compressed_file_path)
+        # print(f"Bytes no documento comprimido (sem padding) : {bytes}")
     else:
         parser.print_help()
 

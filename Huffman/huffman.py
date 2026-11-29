@@ -152,7 +152,9 @@ class Huffman:
             rest_of_file = np.frombuffer(file.read(), dtype=np.uint8)
 
         compressed_file_bits = "".join(np.binary_repr(byte, width=8) for byte in rest_of_file)
-        #retira os bits de padding
+
         compressed_file_bits = compressed_file_bits[:-pad_length]
         return compressed_file_bits
+
+    
 
