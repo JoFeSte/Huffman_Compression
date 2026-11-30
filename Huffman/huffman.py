@@ -27,18 +27,49 @@ class Node:
         if other == None:
             return False
         return self.frequency == other.frequency
+    
 
 
 class Huffman:
-    def __init__(self, file: File):
-        self.file = file
+    def __init__(self, file: File | None = None):
+        if file:
+            self.file = file
         self.heap = []
+        # code_to_byte and byte_to_code should become str to int and int to str dictionaries, respectively
         self.code_to_byte = {}
         self.byte_to_code = {}
 
+    def calculate_average_code_length(self) -> float:
+        if not self.file.bytes or not self.byte_to_code:
+            return 0.0
+
+        # len(self.byte_to_code[item.byte_value]) eh a profundidade do codigo
+        return sum(
+            item.percentage * len(self.byte_to_code[item.byte_value])
+            for item in self.file.bytes
+        )
+
+    def calculate_compression_rate(self, compressed_file_path: str) -> dict[str, float]:
+        if self.file.file_size == 0:
+            return {"Tamanho do documento comprimido": 0.0, 
+                    "Tamanho original (em bytes)": 0.0, 
+                    "Taxa de compressao": 0.0, 
+                    "Percentual de tamanho salvo": 0.0}
+
+        compressed_size = Path(compressed_file_path).stat().st_size
+        ratio = compressed_size / self.file.file_size
+        savings_percent = (1 - ratio) * 100
+
+        return {
+            "Tamanho do documento comprimido (em bytes)": compressed_size,
+            "Tamanho original (em bytes)": self.file.file_size,
+            "Taxa de compressao": ratio,
+            "Percentual de tamanho salvo": savings_percent,
+        }
+
     # --------------------------------------------------Codigo especifico de compress!----------------------------------------------------------------------- #
 
-    def compress(self, save_directory: str = "CompressedFiles") -> str:
+    def compress(self, save_directory: str = "_CompressedFiles") -> str:
         file_name = self.file.file_name
         extension = self.file.file_type
 
@@ -54,12 +85,15 @@ class Huffman:
 
         if tree_succeed and codes_succeed:
             self._make_compressed_file(compressed_file_path)
+            print()
             print(f"Compress successful! Compressed file path: {compressed_file_path}")
             return str(compressed_file_path)
         elif self.file.file_size == 0:
+            print()
             print(f"Compression is impossible, input file is Null (0 bytes)!")
             return ""
 
+        print()
         print(f"Compress failure!")
         return ""
 
@@ -77,9 +111,27 @@ class Huffman:
         total_bytes = len(compressed_file_bits) // 8
         packed_bytes = int(compressed_file_bits, 2).to_bytes(total_bytes)
 
+        header = self._make_codes_header()
+
         with open(compressed_file_path, 'wb') as output:
             # coloca pad_length no comeco para retirada dos bits de padding em decompress
+            output.write(header)
             output.write(bytes([pad_length]) + packed_bytes)
+
+    def _make_codes_header(self) -> bytearray:
+        header = bytearray()
+        header.extend((len(self.code_to_byte).to_bytes(2)))
+
+        for code, byte_value in self.code_to_byte.items():
+            code_length = len(code)
+            num_bytes = (code_length + 7) // 8
+            code_bytes = int(code, 2).to_bytes(num_bytes)
+
+            header.append(code_length)
+            header.extend(code_bytes)
+            header.append(byte_value)
+
+        return header
 
 
 
@@ -146,7 +198,7 @@ class Huffman:
 
 
 
-    def decompress(self, compressed_file_path: str, decompressed_file_directory: str = "DecompressedFiles") -> str:
+    def decompress(self, compressed_file_path: str, decompressed_file_directory: str = "_DecompressedFiles") -> str:
             file_name = Path(compressed_file_path).stem
             extension = Path(compressed_file_path).suffix
     
@@ -157,6 +209,7 @@ class Huffman:
             compressed_file_bits = self._remove_padding(compressed_file_path)
                     
             if not compressed_file_bits:
+                print()
                 print("Decompression is impossible! Input file is Null (0 bytes).")
                 return ""
     
@@ -172,9 +225,11 @@ class Huffman:
                                          decompressed_file_path = decompressed_file_path)
 
             if file_written:
+                print()
                 print(f"Decompression successful! Decompressed file path: {decompressed_file_path}")
                 return str(decompressed_file_path)
 
+            print()
             print("Decompression failure!")
             return ""
 
@@ -209,6 +264,7 @@ class Huffman:
                 )
 
             file.seek(0)
+            self._read_header(file)
             # reads 1 byte and gets the integer value
             pad_length = file.read(1)[0]
             rest_of_file = np.frombuffer(file.read(), dtype=np.uint8)
@@ -220,3 +276,17 @@ class Huffman:
         
         compressed_file_bits = compressed_file_bits[:-pad_length]
         return compressed_file_bits
+
+    def _read_header(self, file):
+        amount_symbols = int.from_bytes(file.read(2))
+        self.code_to_byte = {}
+
+        for _ in range(amount_symbols):
+            code_length = file.read(1)[0]
+            num_bytes = (code_length + 7) // 8
+            code_value = int.from_bytes(file.read(num_bytes))
+
+            byte_value = file.read(1)[0]
+
+            code = format(code_value, f"0{code_length}b")
+            self.code_to_byte[code] = byte_value

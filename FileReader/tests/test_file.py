@@ -11,14 +11,14 @@ repeat_value_file = "FileReader\\tests\\test_files\\MB_repeat_value_bytes"
 null_paths = [
     "FileReader\\tests\\test_files\\128_null_value_bytes",
     "FileReader\\tests\\test_files\\256_null_value_bytes",
-    "FileReader\\tests\\test_files\\1028_null_value_bytes",
+    "FileReader\\tests\\test_files\\1024_null_value_bytes",
     "FileReader\\tests\\test_files\\MiB_null_value_bytes"
 ]
 
 rand_paths = [
     "FileReader\\tests\\test_files\\128_random_value_bytes",
     "FileReader\\tests\\test_files\\256_random_value_bytes",
-    "FileReader\\tests\\test_files\\1028_random_value_bytes",
+    "FileReader\\tests\\test_files\\1024_random_value_bytes",
     "FileReader\\tests\\test_files\\MiB_random_value_bytes"
 ]
 

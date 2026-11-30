@@ -2,6 +2,7 @@ import os
 import numpy as np
 from typing import NamedTuple
 from pathlib import Path
+import math
 
 class FrequencyCounter(NamedTuple):
     byte_value: int
@@ -51,6 +52,20 @@ class File():
                         return False
 
         return True
+
+    def calculate_entropy(self) -> float:
+        if not self.bytes:
+            return 0.0
+
+        entropy = -sum(
+            item.percentage * math.log2(item.percentage)
+            for item in self.bytes
+        )
+
+        if entropy == 0:
+            return 0.0
+        else:
+            return entropy
     
 
 
